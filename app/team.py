@@ -15,9 +15,13 @@ class Team:
         self.final_deadline = final_deadline
 
     def _ensure_open(self, now: datetime) -> None:
+        if now.tzinfo is None and self.final_deadline.tzinfo is not None:
+            now = now.replace(tzinfo=self.final_deadline.tzinfo)
+        elif now.tzinfo is not None and self.final_deadline.tzinfo is None:
+            now = now.replace(tzinfo=None)
         if self.status == "CLOSED" or now > self.final_deadline:
-            raise ProjectClosedError("project is closed")
-
+            raise ValueError("Room is closed")
+    
     def upload_chat(self, payload: dict, now: datetime) -> None:
         self._ensure_open(now)
 
